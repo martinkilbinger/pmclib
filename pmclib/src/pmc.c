@@ -473,7 +473,7 @@ size_t generic_get_importance_weight_and_deduced(pmc_simu *psim, void *proposal_
    size_t res;
 
    res = generic_get_importance_weight_and_deduced_verb(psim, proposal_data, proposal_log_pdf, posterior_log_pdf,
-							retrieve_ded, target_data, -1, 0, err);
+							retrieve_ded, target_data, PMC_NO_TEMPERING, 0, err);
    forwardError(*err, __LINE__, 0.0);
    return res;
 }
@@ -504,11 +504,10 @@ size_t generic_get_importance_weight_and_deduced_verb(pmc_simu *psim, void *prop
   double rloc, post;
   char preamble[200];
 
-  /* MKDEBUG: To be removed */
-  testErrorRetVA(t_iter_tempered<0, pmc_infinite, "t_iter_tempered=%g should be > 0", *err, __LINE__, -1, t_iter_tempered);
-  if (t_iter_tempered < 0) {
-    t_iter_tempered = 1;  /* No tempering */
-  }
+  /* Tempering exponent: the target enters the weights as posterior^t_iter_tempered. *
+   * PMC_NO_TEMPERING (=1) gives standard PMC.                                       */
+  testErrorRetVA(t_iter_tempered<=0, pmc_infinite, "t_iter_tempered=%g should be > 0", *err, __LINE__, 0,
+		 t_iter_tempered);
 
   local_weights     = psim->weights;
   local_X           = psim->X;
@@ -566,7 +565,7 @@ size_t generic_get_importance_weight_and_deduced_verb(pmc_simu *psim, void *prop
                 "Invalid (%g) return value for target density", *err, __LINE__, rloc);
     //ParameterError(*err,x,ndim);    
 
-    // MKDEBUG: New, tempering exponent, posterior^t_iter_tempered
+    /* log weight of the tempered target: t * log(posterior) - log(proposal) */
     rloc = t_iter_tempered * post - rloc;
 
     if (retrieve_ded!=NULL && n_ded>0) {

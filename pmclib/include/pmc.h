@@ -70,6 +70,9 @@
  * component to be kept alive.						        */
 #define MINCOUNT 20
 
+/* Tempering exponent for importance weights, posterior^t; 1 = no tempering */
+#define PMC_NO_TEMPERING 1.0
+
 #define MC_NORM 1
 #define MC_UNORM 0
 
