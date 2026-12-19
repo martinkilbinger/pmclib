@@ -37,6 +37,7 @@ pmc_simu* pmc_simu_init_plus_ded(long nsamples, int ndim, int n_ded, error **err
   self->n_ded    = n_ded;
   self->logSum   = 0;
   self->isLog    = 0;
+  self->nrejected = 0;
   self->retry=0;
   
   self->data = malloc_err(nsamples*( 
@@ -294,6 +295,8 @@ long simulate_mix_mvdens(struct _pmc_simu_struct_ *psim, mix_mvdens *proposal, g
                      *err, __LINE__, 0, inok, i);
     }
   }
+  /* Number of draws outside the box, needed for an unbiased evidence */
+  psim->nrejected = inok;
   return i;
 }
 #undef MNOK
@@ -1083,7 +1086,12 @@ double perplexity(pmc_simu *psim, int normalize,error **err) {
   return perp;
 }
 
-/* Returns Bayesian evidence E. In ln_evi the logarithm of E is stored */
+/* Returns Bayesian evidence E. In ln_evi the logarithm of E is stored.         *
+ * The proposal q is sampled inside the parameter box by rejection, but the     *
+ * weights use the untruncated density q. The mean weight then estimates E/P,   *
+ * with P the proposal mass inside the box. P is estimated without bias from    *
+ * the N accepted and nrejected rejected draws as (N-1)/(N+nrejected-1)         *
+ * (inverse binomial sampling), and multiplied back in.                         */
 double evidence(pmc_simu *psim, double *ln_evi,error **err) {
   int i, n;
   double lne;
@@ -1096,6 +1104,9 @@ double evidence(pmc_simu *psim, double *ln_evi,error **err) {
   testErrorRet(n==0,pmc_undef,"All points are flagged",*err,__LINE__,0);
 
   lne = psim->logSum - log((double)n);    
+  if (psim->nrejected>0 && psim->nsamples>1) {
+    lne += log((double)(psim->nsamples-1)) - log((double)(psim->nsamples+psim->nrejected-1));
+  }
   
   if (ln_evi!=NULL) {
     *ln_evi =  lne;

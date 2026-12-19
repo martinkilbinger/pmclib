@@ -88,6 +88,7 @@ typedef struct _pmc_simu_struct_ {
   int isLog;
   double logSum;
   double maxW,maxR;
+  long nrejected;   /* proposal draws rejected outside the parameter box in the last simulation */
   
   // parabox 
   parabox *pb;
