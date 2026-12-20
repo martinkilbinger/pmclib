@@ -88,7 +88,6 @@ typedef struct _pmc_simu_struct_ {
   int isLog;
   double logSum;
   double maxW,maxR;
-  long nrejected;   /* proposal draws rejected outside the parameter box in the last simulation */
   
   // parabox 
   parabox *pb;
@@ -109,6 +108,9 @@ typedef struct _pmc_simu_struct_ {
   //mpi section
   int mpi_rank;
   int mpi_size;
+
+  // appended last, so the layout of the existing fields (ABI) is unchanged
+  long nrejected;   /* proposal draws rejected outside the parameter box in the last simulation */
 } pmc_simu;
 
 typedef struct {
